@@ -11,7 +11,7 @@ def test_deploy_stream_and_history(api, fails):
         "hostname": "lab", "host": "router.invalid", "device_type": "cisco_ios",
         "credential_id": credential["id"],
     }).json()
-    with patch("app.routers.deploy.ConnectHandler") as connect:
+    with patch("app.services.deploy.ConnectHandler") as connect:
         if fails:
             connect.side_effect = OSError("offline")
         else:
@@ -22,3 +22,4 @@ def test_deploy_stream_and_history(api, fails):
     row = api.get("/history/").json()[0]
     assert row["status"] == ("fail" if fails else "success")
     assert row["log"] == ("offline" if fails else "show version\noutput")
+
