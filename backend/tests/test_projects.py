@@ -4,5 +4,5 @@ def test_project_lifecycle(api):
     assert api.get(url).json() == project
     assert api.patch(url, json={"name": "Office"}).json()["name"] == "Office"
     assert api.get("/projects/").json()[0]["id"] == project["id"]
-    assert api.delete(url).json() == {"ok": True}
+    assert api.delete(url).status_code == 204
     assert api.get(url).status_code == 404

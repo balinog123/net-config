@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, Text
+from sqlalchemy import String, Text
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
 
@@ -6,9 +7,9 @@ from app.core.db import Base
 class Credential(Base):
     __tablename__ = "credentials"
 
-    id = Column(Integer, primary_key=True)
-    name = Column(String(100), nullable=False)
-    username = Column(String(100), nullable=False)
-    password = Column(Text)
-    enable_password = Column(Text)
-    private_key = Column(Text)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    username: Mapped[str] = mapped_column(String(100))
+    password: Mapped[str | None] = mapped_column(Text)
+    enable_password: Mapped[str | None] = mapped_column(Text)
+    private_key: Mapped[str | None] = mapped_column(Text)

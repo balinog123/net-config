@@ -6,7 +6,7 @@ from app.models.credential import Credential
 def test_secrets_are_encrypted_and_never_returned(api):
     secrets = dict(password="first", enable_password="second", private_key="third")
     result = api.post("/credentials/", json=dict(name="lab", username="operator", **secrets))
-    assert result.status_code == 200
+    assert result.status_code == 201
     credential = result.json()
     assert set(credential) == {"id", "name", "username"}
     url = f"/credentials/{credential['id']}"

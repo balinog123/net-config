@@ -1,7 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import IntegrityError
 
-from app.core.errors import ServiceError, handle_service_error
+from app.core.config import settings
+from app.core.errors import ServiceError, handle_integrity_error, handle_service_error
 from app.routers import (
     auth,
     credentials,
@@ -16,14 +18,16 @@ from app.routers import (
 
 app = FastAPI(title="NetConfig Pro API")
 app.add_exception_handler(ServiceError, handle_service_error)
+app.add_exception_handler(IntegrityError, handle_integrity_error)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+if settings.cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 app.include_router(auth.router)
 app.include_router(devices.router)
