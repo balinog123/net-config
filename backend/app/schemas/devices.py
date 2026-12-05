@@ -1,35 +1,38 @@
 from datetime import datetime
-from typing import Optional
+
 from pydantic import BaseModel
+
 
 class DeviceCreate(BaseModel):
     hostname: str
     host: str
     port: int = 22
     device_type: str
-    description: Optional[str] = None
-    credential_id: Optional[int] = None
-    project_id: Optional[int] = None
-    proxy_id: Optional[int] = None
+    description: str | None = None
+    credential_id: int | None = None
+    project_id: int | None = None
+    proxy_id: int | None = None
+
 
 class DeviceUpdate(BaseModel):
-    hostname: Optional[str] = None
-    host: Optional[str] = None
-    port: Optional[int] = None
-    device_type: Optional[str] = None
-    description: Optional[str] = None
-    credential_id: Optional[int] = None
-    project_id: Optional[int] = None
-    proxy_id: Optional[int] = None
+    hostname: str | None = None
+    host: str | None = None
+    port: int | None = None
+    device_type: str | None = None
+    description: str | None = None
+    credential_id: int | None = None
+    project_id: int | None = None
+    proxy_id: int | None = None
+
 
 class Read(BaseModel):
     id: int
     hostname: str
     host: str
-    port: int|None
+    port: int | None
     device_type: str
-    description: str|None
+    description: str | None
     created_at: datetime
-    credential_id: int|None
-    project_id: int|None
-    proxy_id: int|None
+    credential_id: int | None
+    project_id: int | None
+    proxy_id: int | None

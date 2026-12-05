@@ -3,10 +3,11 @@ import secrets
 from pathlib import Path
 
 import pytest
-from alembic import command
 from alembic.config import Config
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
+
+from alembic import command
 
 # Override all connection settings before importing the application.
 os.environ.update(
@@ -19,8 +20,8 @@ os.environ.update(
     FERNET_KEY=Fernet.generate_key().decode(),
 )
 
+from app.core.db import Base, SessionLocal
 from app.core.security import hash_password
-from app.core.db import Base, SessionLocal, engine
 from app.main import app
 from app.models.user import User
 
@@ -38,8 +39,14 @@ def client():
     with SessionLocal.begin() as db:
         for table in reversed(Base.metadata.sorted_tables):
             db.execute(table.delete())
-        db.add(User(username="tester", email="test@example.org", role="user",
-                    hashed_password=hash_password("test-password")))
+        db.add(
+            User(
+                username="tester",
+                email="test@example.org",
+                role="user",
+                hashed_password=hash_password("test-password"),
+            )
+        )
     with TestClient(app) as client:
         yield client
 

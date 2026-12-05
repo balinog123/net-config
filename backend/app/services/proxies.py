@@ -1,16 +1,18 @@
 from sqlalchemy.orm import Session
 
+from app.core.errors import NotFound
 from app.models.proxy import Proxy
-
-
 from app.schemas.proxies import ProxyCreate, ProxyUpdate
 
-from app.core.errors import NotFound
 
 def list_proxies(db: Session):
     proxies = db.query(Proxy).all()
     # Never return passwords
-    return [{"id": p.id, "name": p.name, "host": p.host, "port": p.port, "username": p.username} for p in proxies]
+    return [
+        {"id": p.id, "name": p.name, "host": p.host, "port": p.port, "username": p.username}
+        for p in proxies
+    ]
+
 
 def get_proxy(proxy_id: int, db: Session):
     p = db.query(Proxy).filter(Proxy.id == proxy_id).first()
@@ -18,12 +20,14 @@ def get_proxy(proxy_id: int, db: Session):
         raise NotFound("Proxy not found")
     return {"id": p.id, "name": p.name, "host": p.host, "port": p.port, "username": p.username}
 
+
 def create_proxy(data: ProxyCreate, db: Session):
     p = Proxy(**data.model_dump())
     db.add(p)
     db.commit()
     db.refresh(p)
     return {"id": p.id, "name": p.name, "host": p.host, "port": p.port, "username": p.username}
+
 
 def update_proxy(proxy_id: int, data: ProxyUpdate, db: Session):
     p = db.query(Proxy).filter(Proxy.id == proxy_id).first()
@@ -34,6 +38,7 @@ def update_proxy(proxy_id: int, data: ProxyUpdate, db: Session):
     db.commit()
     db.refresh(p)
     return {"id": p.id, "name": p.name, "host": p.host, "port": p.port, "username": p.username}
+
 
 def delete_proxy(proxy_id: int, db: Session):
     p = db.query(Proxy).filter(Proxy.id == proxy_id).first()

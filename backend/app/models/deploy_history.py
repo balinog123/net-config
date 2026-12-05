@@ -1,7 +1,9 @@
-from sqlalchemy import Column, Integer, Text, DateTime, Enum, ForeignKey
+from sqlalchemy import Column, DateTime, Enum, ForeignKey, Integer, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+
 from app.core.db import Base
+
 
 class DeployHistory(Base):
     __tablename__ = "deploy_history"

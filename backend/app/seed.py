@@ -10,8 +10,14 @@ def seed():
     with SessionLocal.begin() as db:
         if db.query(User).filter_by(username=settings.ADMIN_USERNAME).first():
             return
-        db.add(User(username=settings.ADMIN_USERNAME, email=settings.ADMIN_EMAIL,
-                    hashed_password=hash_password(settings.ADMIN_PASSWORD), role="admin"))
+        db.add(
+            User(
+                username=settings.ADMIN_USERNAME,
+                email=settings.ADMIN_EMAIL,
+                hashed_password=hash_password(settings.ADMIN_PASSWORD),
+                role="admin",
+            )
+        )
 
 
 if __name__ == "__main__":

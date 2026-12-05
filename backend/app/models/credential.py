@@ -1,5 +1,7 @@
 from sqlalchemy import Column, Integer, String, Text
+
 from app.core.db import Base
+
 
 class Credential(Base):
     __tablename__ = "credentials"

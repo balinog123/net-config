@@ -1,25 +1,27 @@
-from typing import Optional
 from pydantic import BaseModel
+
 
 class ProxyCreate(BaseModel):
     name: str
     host: str
     port: int = 1080
     type: str = "SOCKS5"
-    username: Optional[str] = None
-    password: Optional[str] = None
-    description: Optional[str] = None
+    username: str | None = None
+    password: str | None = None
+    description: str | None = None
+
 
 class ProxyUpdate(BaseModel):
-    name: Optional[str] = None
-    host: Optional[str] = None
-    port: Optional[int] = None
-    username: Optional[str] = None
-    password: Optional[str] = None
+    name: str | None = None
+    host: str | None = None
+    port: int | None = None
+    username: str | None = None
+    password: str | None = None
+
 
 class Read(BaseModel):
     id: int
     name: str
     host: str
-    port: int|None
-    username: str|None
+    port: int | None
+    username: str | None

@@ -9,8 +9,10 @@ def login(db: Session, username: str, password: str):
     user = db.query(User).filter_by(username=username).first()
     if not user or not verify_password(password, user.hashed_password):
         raise Unauthorized("Invalid credentials")
-    return {"access_token": create_access_token({"sub": str(user.id), "role": user.role}),
-            "token_type": "bearer"}
+    return {
+        "access_token": create_access_token({"sub": str(user.id), "role": user.role}),
+        "token_type": "bearer",
+    }
 
 
 def current_user(db: Session, token: str):
