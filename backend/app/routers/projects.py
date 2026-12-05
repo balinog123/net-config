@@ -1,56 +1,36 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
+
 from sqlalchemy.orm import Session
+
 from app.core.db import get_db
-from app.models.project import Project
+
+
 from app.dependencies import get_current_user
-from pydantic import BaseModel
-from typing import Optional
+
+
+
+from app.schemas.projects import ProjectCreate, ProjectUpdate, Read
+
+from app.services import projects
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
-class ProjectCreate(BaseModel):
-    name: str
-    description: Optional[str] = None
+@router.get('/', response_model=list[Read])
+def list_projects(db: Session=Depends(get_db), current_user=Depends(get_current_user)):
+    return projects.list_projects(db)
 
-class ProjectUpdate(BaseModel):
-    name: Optional[str] = None
-    description: Optional[str] = None
+@router.get('/{project_id}', response_model=Read)
+def get_project(project_id: int, db: Session=Depends(get_db), current_user=Depends(get_current_user)):
+    return projects.get_project(project_id, db)
 
-@router.get("/")
-def list_projects(db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    return db.query(Project).all()
+@router.post('/', response_model=Read)
+def create_project(data: ProjectCreate, db: Session=Depends(get_db), current_user=Depends(get_current_user)):
+    return projects.create_project(data, db, current_user)
 
-@router.get("/{project_id}")
-def get_project(project_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    p = db.query(Project).filter(Project.id == project_id).first()
-    if not p:
-        raise HTTPException(status_code=404, detail="Project not found")
-    return p
+@router.patch('/{project_id}', response_model=Read)
+def update_project(project_id: int, data: ProjectUpdate, db: Session=Depends(get_db), current_user=Depends(get_current_user)):
+    return projects.update_project(project_id, data, db)
 
-@router.post("/")
-def create_project(data: ProjectCreate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    p = Project(**data.model_dump(), created_by=current_user.id)
-    db.add(p)
-    db.commit()
-    db.refresh(p)
-    return p
-
-@router.patch("/{project_id}")
-def update_project(project_id: int, data: ProjectUpdate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    p = db.query(Project).filter(Project.id == project_id).first()
-    if not p:
-        raise HTTPException(status_code=404, detail="Project not found")
-    for key, value in data.model_dump(exclude_none=True).items():
-        setattr(p, key, value)
-    db.commit()
-    db.refresh(p)
-    return p
-
-@router.delete("/{project_id}")
-def delete_project(project_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    p = db.query(Project).filter(Project.id == project_id).first()
-    if not p:
-        raise HTTPException(status_code=404, detail="Project not found")
-    db.delete(p)
-    db.commit()
-    return {"ok": True}
+@router.delete('/{project_id}')
+def delete_project(project_id: int, db: Session=Depends(get_db), current_user=Depends(get_current_user)):
+    return projects.delete_project(project_id, db)
