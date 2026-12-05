@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.models.proxy import Proxy
-from app.routers.auth import get_current_user
+from app.dependencies import get_current_user
 from pydantic import BaseModel
 from typing import Optional
 

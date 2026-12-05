@@ -1,8 +1,10 @@
 from fastapi import FastAPI
+from app.core.errors import ServiceError, handle_service_error
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers import auth, devices, credentials, templates, users, history, deploy, projects, proxies
 
 app = FastAPI(title="NetConfig Pro API")
+app.add_exception_handler(ServiceError, handle_service_error)
 
 app.add_middleware(
     CORSMiddleware,

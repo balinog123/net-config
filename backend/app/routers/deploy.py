@@ -5,7 +5,7 @@ from app.core.db import get_db
 from app.models.device import Device
 from app.models.credential import Credential
 from app.models.deploy_history import DeployHistory
-from app.routers.auth import get_current_user
+from app.dependencies import get_current_user
 from app.core.security import decrypt
 from pydantic import BaseModel
 from netmiko import ConnectHandler
