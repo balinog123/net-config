@@ -1,15 +1,22 @@
 from fastapi import APIRouter, Depends
+
 from sqlalchemy.orm import Session
+
 from app.core.db import get_db
-from app.models.deploy_history import DeployHistory
+
+
 from app.dependencies import get_current_user
+
+from app.schemas.history import Read
+
+from app.services import history
 
 router = APIRouter(prefix="/history", tags=["history"])
 
-@router.get("/")
-def list_history(db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    return db.query(DeployHistory).order_by(DeployHistory.created_at.desc()).all()
+@router.get('/', response_model=list[Read])
+def list_history(db: Session=Depends(get_db), current_user=Depends(get_current_user)):
+    return history.list_history(db)
 
-@router.get("/{history_id}")
-def get_history(history_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    return db.query(DeployHistory).filter(DeployHistory.id == history_id).first()
+@router.get('/{history_id}', response_model=Read | None)
+def get_history(history_id: int, db: Session=Depends(get_db), current_user=Depends(get_current_user)):
+    return history.get_history(history_id, db)
