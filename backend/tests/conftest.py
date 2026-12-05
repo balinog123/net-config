@@ -20,7 +20,7 @@ os.environ.update(
 )
 
 from app.core.security import hash_password
-from app.database import Base, SessionLocal, engine
+from app.core.db import Base, SessionLocal, engine
 from app.main import app
 from app.models.user import User
 

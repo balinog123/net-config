@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, DateTime, Enum
 from sqlalchemy.sql import func
-from app.database import Base
+from app.core.db import Base
 
 class User(Base):
     __tablename__ = "users"

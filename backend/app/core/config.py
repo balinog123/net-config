@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 
 class Settings(BaseSettings):
     DB_HOST: str
@@ -9,6 +12,11 @@ class Settings(BaseSettings):
     JWT_SECRET: str
     FERNET_KEY: str
 
-    model_config = SettingsConfigDict(env_file="../.env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parents[3] / ".env", extra="ignore")
+
+    @property
+    def database_url(self) -> URL:
+        return URL.create("mysql+pymysql", username=self.DB_USER, password=self.DB_PASSWORD,
+                          host=self.DB_HOST, port=self.DB_PORT, database=self.DB_NAME)
 
 settings = Settings()

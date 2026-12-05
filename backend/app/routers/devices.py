@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from app.database import get_db
+from app.core.db import get_db
 from app.models.device import Device
 from app.routers.auth import get_current_user
 from pydantic import BaseModel

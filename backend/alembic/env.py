@@ -2,7 +2,7 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 from alembic import context
 from app.core.config import settings
-from app.database import Base
+from app.core.db import Base
 import app.models
 
 config = context.config
@@ -12,7 +12,7 @@ if config.config_file_name is not None:
 
 config.set_main_option(
     "sqlalchemy.url",
-    f"mysql+pymysql://{settings.DB_USER}:{settings.DB_PASSWORD}@{settings.DB_HOST}:{settings.DB_PORT}/{settings.DB_NAME}"
+    settings.database_url.render_as_string(hide_password=False).replace("%", "%%")
 )
 
 target_metadata = Base.metadata

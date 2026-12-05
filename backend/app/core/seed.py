@@ -1,4 +1,4 @@
-from app.database import SessionLocal
+from app.core.db import SessionLocal
 from app.models.user import User
 from app.core.security import hash_password
 
