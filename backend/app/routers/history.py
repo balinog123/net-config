@@ -17,6 +17,6 @@ router = APIRouter(prefix="/history", tags=["history"])
 def list_history(db: Session=Depends(get_db), current_user=Depends(get_current_user)):
     return history.list_history(db)
 
-@router.get('/{history_id}', response_model=Read | None)
+@router.get('/{history_id}', response_model=Read)
 def get_history(history_id: int, db: Session=Depends(get_db), current_user=Depends(get_current_user)):
     return history.get_history(history_id, db)
