@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     DB_PASSWORD: str
     JWT_SECRET: str
     FERNET_KEY: str
+    ADMIN_USERNAME: str = ""
+    ADMIN_PASSWORD: str = ""
+    ADMIN_EMAIL: str = "admin@netconfig.local"
 
     model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parents[3] / ".env", extra="ignore")
 
