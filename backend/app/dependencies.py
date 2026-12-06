@@ -1,4 +1,6 @@
-from fastapi import Depends, HTTPException
+from dataclasses import dataclass
+
+from fastapi import Depends, HTTPException, Query
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -17,3 +19,13 @@ def require_admin(user: User = Depends(get_current_user)):
     if user.role != "admin":
         raise HTTPException(status_code=403, detail="Admin only")
     return user
+
+
+@dataclass
+class Page:
+    limit: int
+    offset: int
+
+
+def paginate(limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)) -> Page:
+    return Page(limit=limit, offset=offset)

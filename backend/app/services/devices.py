@@ -1,26 +1,40 @@
 from sqlalchemy.orm import Session
 
-from app.core.errors import NotFound
+from app.core.db import get_or_404
+from app.models.credential import Credential
 from app.models.device import Device
+from app.models.project import Project
+from app.models.proxy import Proxy
 from app.schemas.devices import DeviceCreate, DeviceUpdate
+from app.services.common import apply_changes, check_references
 
 
-def list_devices(project_id: int | None, db: Session):
+def _check(db: Session, fields: dict) -> None:
+    check_references(
+        db,
+        {
+            (Credential, "Credential"): fields.get("credential_id"),
+            (Project, "Project"): fields.get("project_id"),
+            (Proxy, "Proxy"): fields.get("proxy_id"),
+        },
+    )
+
+
+def list_devices(project_id: int | None, db: Session, limit: int, offset: int):
     q = db.query(Device)
     if project_id is not None:
         q = q.filter(Device.project_id == project_id)
-    return q.all()
+    return q.order_by(Device.id).limit(limit).offset(offset).all()
 
 
 def get_device(device_id: int, db: Session):
-    d = db.query(Device).filter(Device.id == device_id).first()
-    if not d:
-        raise NotFound("Device not found")
-    return d
+    return get_or_404(db, Device, device_id, "Device")
 
 
 def create_device(data: DeviceCreate, db: Session):
-    d = Device(**data.model_dump())
+    fields = data.model_dump()
+    _check(db, fields)
+    d = Device(**fields)
     db.add(d)
     db.commit()
     db.refresh(d)
@@ -28,20 +42,15 @@ def create_device(data: DeviceCreate, db: Session):
 
 
 def update_device(device_id: int, data: DeviceUpdate, db: Session):
-    d = db.query(Device).filter(Device.id == device_id).first()
-    if not d:
-        raise NotFound("Device not found")
-    for key, value in data.model_dump(exclude_none=True).items():
-        setattr(d, key, value)
+    d = get_device(device_id, db)
+    changes = data.changes()
+    _check(db, changes)
+    apply_changes(d, changes)
     db.commit()
     db.refresh(d)
     return d
 
 
 def delete_device(device_id: int, db: Session):
-    d = db.query(Device).filter(Device.id == device_id).first()
-    if not d:
-        raise NotFound("Device not found")
-    db.delete(d)
+    db.delete(get_device(device_id, db))
     db.commit()
-    return {"ok": True}

@@ -15,5 +15,5 @@ def deploy(
     data: DeployRequest, db: Session = Depends(get_db), current_user=Depends(get_current_user)
 ):
     return StreamingResponse(
-        deploy_service.deploy(data, db, current_user), media_type="text/event-stream"
+        deploy_service.deploy(data, db, current_user), media_type="application/x-ndjson"
     )

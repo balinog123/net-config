@@ -1,24 +1,18 @@
 from sqlalchemy.orm import Session
 
-from app.core.errors import NotFound
+from app.core.db import get_or_404
+from app.models.device import Device
 from app.models.proxy import Proxy
 from app.schemas.proxies import ProxyCreate, ProxyUpdate
+from app.services.common import apply_changes, ensure_unused
 
 
-def list_proxies(db: Session):
-    proxies = db.query(Proxy).all()
-    # Never return passwords
-    return [
-        {"id": p.id, "name": p.name, "host": p.host, "port": p.port, "username": p.username}
-        for p in proxies
-    ]
+def list_proxies(db: Session, limit: int, offset: int):
+    return db.query(Proxy).order_by(Proxy.id).limit(limit).offset(offset).all()
 
 
 def get_proxy(proxy_id: int, db: Session):
-    p = db.query(Proxy).filter(Proxy.id == proxy_id).first()
-    if not p:
-        raise NotFound("Proxy not found")
-    return {"id": p.id, "name": p.name, "host": p.host, "port": p.port, "username": p.username}
+    return get_or_404(db, Proxy, proxy_id, "Proxy")
 
 
 def create_proxy(data: ProxyCreate, db: Session):
@@ -26,24 +20,19 @@ def create_proxy(data: ProxyCreate, db: Session):
     db.add(p)
     db.commit()
     db.refresh(p)
-    return {"id": p.id, "name": p.name, "host": p.host, "port": p.port, "username": p.username}
+    return p
 
 
 def update_proxy(proxy_id: int, data: ProxyUpdate, db: Session):
-    p = db.query(Proxy).filter(Proxy.id == proxy_id).first()
-    if not p:
-        raise NotFound("Proxy not found")
-    for key, value in data.model_dump(exclude_none=True).items():
-        setattr(p, key, value)
+    p = get_proxy(proxy_id, db)
+    apply_changes(p, data.changes())
     db.commit()
     db.refresh(p)
-    return {"id": p.id, "name": p.name, "host": p.host, "port": p.port, "username": p.username}
+    return p
 
 
 def delete_proxy(proxy_id: int, db: Session):
-    p = db.query(Proxy).filter(Proxy.id == proxy_id).first()
-    if not p:
-        raise NotFound("Proxy not found")
+    p = get_proxy(proxy_id, db)
+    ensure_unused(db, Device.proxy_id, p.id, "Proxy is assigned to devices")
     db.delete(p)
     db.commit()
-    return {"ok": True}

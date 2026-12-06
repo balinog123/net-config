@@ -1,21 +1,23 @@
-from datetime import datetime
-
 from pydantic import BaseModel
+
+from app.schemas.common import PatchModel, Text, UTCDateTime
 
 
 class ProjectCreate(BaseModel):
-    name: str
-    description: str | None = None
+    name: Text(100)
+    description: Text(255, min_length=0) | None = None
 
 
-class ProjectUpdate(BaseModel):
-    name: str | None = None
-    description: str | None = None
+class ProjectUpdate(PatchModel):
+    required = frozenset({"name"})
+
+    name: Text(100) | None = None
+    description: Text(255, min_length=0) | None = None
 
 
 class Read(BaseModel):
     id: int
     name: str
     description: str | None
-    created_at: datetime
+    created_at: UTCDateTime
     created_by: int | None

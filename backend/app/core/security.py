@@ -1,33 +1,43 @@
 from datetime import UTC, datetime, timedelta
 
+import bcrypt
+import jwt
 from cryptography.fernet import Fernet
-from jose import JWTError, jwt
-from passlib.context import CryptContext
 
 from app.core.config import settings
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+ALGORITHM = "HS256"
+# bcrypt only reads the first 72 bytes of a password; longer ones are rejected at input.
+MAX_PASSWORD_BYTES = 72
+
 fernet = Fernet(settings.FERNET_KEY)
 
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(plain, hashed)
+    encoded = plain.encode()
+    if len(encoded) > MAX_PASSWORD_BYTES:
+        return False
+    return bcrypt.checkpw(encoded, hashed.encode())
 
 
-def create_access_token(data: dict, expires_minutes: int = 60) -> str:
-    to_encode = data.copy()
-    to_encode["exp"] = datetime.now(UTC) + timedelta(minutes=expires_minutes)
-    return jwt.encode(to_encode, settings.JWT_SECRET, algorithm="HS256")
+def create_access_token(subject: str, expires_minutes: int = 60) -> str:
+    payload = {"sub": subject, "exp": datetime.now(UTC) + timedelta(minutes=expires_minutes)}
+    return jwt.encode(payload, settings.JWT_SECRET, algorithm=ALGORITHM)
 
 
-def decode_access_token(token: str) -> dict:
+def decode_access_token(token: str) -> dict | None:
     try:
-        return jwt.decode(token, settings.JWT_SECRET, algorithms=["HS256"])
-    except JWTError:
+        return jwt.decode(
+            token,
+            settings.JWT_SECRET,
+            algorithms=[ALGORITHM],
+            options={"require": ["exp", "sub"]},
+        )
+    except jwt.PyJWTError:
         return None
 
 

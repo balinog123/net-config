@@ -1,7 +1,7 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class DeployRequest(BaseModel):
     device_id: int
-    config: str
-    template_id: int = None
+    config: str = Field(min_length=1)
+    template_id: int | None = None

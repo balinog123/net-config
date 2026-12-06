@@ -1,6 +1,9 @@
 def test_login_rejections(client):
-    assert client.get("/auth/me").status_code == 401
-    assert client.get("/auth/me", headers={"Authorization": "Bearer invalid"}).status_code == 401
+    missing = client.get("/auth/me")
+    assert missing.status_code == 401
+    invalid = client.get("/auth/me", headers={"Authorization": "Bearer invalid"})
+    assert invalid.status_code == 401
+    assert invalid.headers["WWW-Authenticate"] == "Bearer"
     assert (
         client.post("/auth/login", data={"username": "tester", "password": "wrong"}).status_code
         == 401

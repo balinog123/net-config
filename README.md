@@ -31,7 +31,7 @@ For example, `POST /credentials/` validates the request in FastAPI, calls the cr
    print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
    ```
 
-   Put the first value in `JWT_SECRET` and the second in `FERNET_KEY`. Keep the Fernet key when restarting with existing data. Replacing it makes existing device credentials unreadable.
+   Put the first value in `JWT_SECRET` and the second in `FERNET_KEY`. To call the API from a browser app, set `CORS_ORIGINS` to a comma-separated list of origins, such as `http://localhost:3000`. Keep the Fernet key when restarting with existing data. Replacing it makes existing device credentials unreadable.
 
 4. From the project root, run:
 
@@ -80,7 +80,11 @@ curl -sS http://127.0.0.1:8000/projects/ \
 curl -sS http://127.0.0.1:8000/projects/ -H "Authorization: Bearer $TOKEN"
 ```
 
-User management requires the admin role. Other authenticated users share the inventory. Missing resources return `404` with a `detail` field. Deployment failures after streaming starts arrive as an error event in the response body.
+User management requires the admin role, and the last admin cannot be deleted or demoted. Other authenticated users share the inventory. List endpoints accept `limit` (1-500, default 100) and `offset`. Creating returns `201` and deleting returns `204`. In `PATCH` bodies an omitted field stays unchanged and `null` clears an optional field.
+
+Errors return a `detail` field: `404` for a missing resource or reference, `409` for a duplicate or for deleting a credential or proxy that a device still uses, and `422` for invalid input. Deleting a project, template or user keeps the related devices and history and clears the reference.
+
+`POST /deploy/` streams newline-delimited JSON (`application/x-ndjson`), one event object per line. It enters configuration mode and sends each line of `config`, so send configuration commands without `configure terminal` or `end`. A line the device rejects with an IOS-style `%` error stops the deployment. Problems found before connecting, such as a device without a credential, return a normal HTTP error; failures after streaming starts arrive as an `error` event.
 
 ## Tests and checks
 
@@ -108,6 +112,9 @@ GitHub Actions runs the same checks. Tests exercise password login, access contr
 
 - Deployment connects directly to the device. Assigning a proxy does not route SSH through it. Proxy passwords are stored in plaintext. Leave them empty in demo data.
 - Device private keys can be stored encrypted, but the deploy service currently uses only password and enable-password authentication.
-- Deployment streams newline-delimited JSON with the `text/event-stream` media type. Clients should read one JSON object per line.
+- Deployment was tested against a MikroTik CHR 7.24 lab router (`mikrotik_routeros`). Other platforms are covered only by the mocked tests.
+- Rejected configuration lines are detected only for IOS-style `%` error messages. Other platforms report a rejected line differently, such as `bad command name` or `failure:` on RouterOS, so the line counts as sent and the deployment can end as `success`.
+- A line that changes the device prompt, such as a hostname or `/system identity` change, is applied but the deployment ends as `fail`. Netmiko keeps waiting for the old prompt until it times out, and the history log shows only that timeout.
+- A deployment that stops part way leaves the lines sent before it applied. Nothing is rolled back, so check the device after a failure.
 - History stores the submitted configuration and command output without redaction. Use synthetic data for demonstrations.
-- Next steps: encrypt proxy credentials before implementing proxy routing, redact sensitive history fields, and test key-based authentication against a dedicated lab device.
+- Next steps: detect rejected lines per platform, handle prompt changes during a deployment, encrypt proxy credentials before implementing proxy routing, redact sensitive history fields, and test key-based authentication against a dedicated lab device.

@@ -1,5 +1,7 @@
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
-from sqlalchemy.orm import relationship
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
 from app.core.db import Base
@@ -8,16 +10,17 @@ from app.core.db import Base
 class Device(Base):
     __tablename__ = "devices"
 
-    id = Column(Integer, primary_key=True)
-    hostname = Column(String(100), nullable=False)
-    host = Column(String(50), nullable=False)
-    port = Column(Integer, default=22)
-    device_type = Column(String(50), nullable=False)
-    description = Column(String(255))
-    created_at = Column(DateTime, server_default=func.now())
-    credential_id = Column(Integer, ForeignKey("credentials.id"), nullable=True)
-    project_id = Column(Integer, ForeignKey("projects.id"), nullable=True)
-    proxy_id = Column(Integer, ForeignKey("proxies.id"), nullable=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    hostname: Mapped[str] = mapped_column(String(100))
+    host: Mapped[str] = mapped_column(String(50))
+    port: Mapped[int | None] = mapped_column(default=22)
+    device_type: Mapped[str] = mapped_column(String(50))
+    description: Mapped[str | None] = mapped_column(String(255))
+    created_at: Mapped[datetime | None] = mapped_column(DateTime, server_default=func.now())
+    # Credentials and proxies in use cannot be deleted; deleting a project ungroups its devices.
+    credential_id: Mapped[int | None] = mapped_column(ForeignKey("credentials.id"))
+    project_id: Mapped[int | None] = mapped_column(ForeignKey("projects.id", ondelete="SET NULL"))
+    proxy_id: Mapped[int | None] = mapped_column(ForeignKey("proxies.id"))
 
     credential = relationship("Credential")
     project = relationship("Project")
